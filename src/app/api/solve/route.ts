@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Inicia sesión para resolver problemas." }, { status: 401 });
 
-  const access = checkAccess(user, countSolutionsToday(user.id));
+  const access = checkAccess(user, await countSolutionsToday(user.id));
   if (!access.ok) return NextResponse.json({ error: access.message, reason: access.reason }, { status: 403 });
 
   const form = await req.formData().catch(() => null);
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
         { status: 422 },
       );
     }
-    const id = saveSolution(user.id, solution.area, solution.enunciado, solution);
+    const id = await saveSolution(user.id, solution.area, solution.enunciado, solution);
     return NextResponse.json({ id, solution });
   } catch (err) {
     if (err instanceof SolverError) return NextResponse.json({ error: err.message }, { status: err.status });

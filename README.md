@@ -10,7 +10,7 @@ Plataforma web que resuelve problemas de matemáticas superiores a partir de una
 
 ## Stack
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · SQLite (`better-sqlite3`) · Anthropic SDK · KaTeX · sesiones JWT en cookie httpOnly (`jose`) · contraseñas con `bcryptjs`.
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Turso / libSQL (SQLite en la nube; archivo local en desarrollo) · Anthropic SDK · KaTeX · sesiones JWT en cookie httpOnly (`jose`) · contraseñas con `bcryptjs`.
 
 ## Puesta en marcha
 
@@ -28,7 +28,8 @@ Variables en `.env.local`:
 | `ADMIN_EMAIL` | Correo(s) del administrador, separados por coma. Al registrarse con él queda aprobado como admin. |
 | `SESSION_SECRET` | Cadena aleatoria de 32+ caracteres para firmar sesiones (obligatoria en producción). |
 | `CLAUDE_MODEL` | Opcional. Por defecto `claude-opus-5-5`. |
-| `DATABASE_PATH` | Opcional. Por defecto `./data/solver.db`. |
+| `TURSO_DATABASE_URL` | URL de la base Turso (`libsql://...`). Vacía en local: usa `./data/solver.db`. |
+| `TURSO_AUTH_TOKEN` | Token de la base Turso. |
 
 Genera un secreto con: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
 
@@ -44,7 +45,7 @@ El cobro (transferencia, PayPal, Stripe, etc.) queda fuera de la app por ahora: 
 ## Estructura
 
 ```
-src/lib/db.ts               SQLite: usuarios, soluciones, consultas
+src/lib/db.ts               Turso/libSQL: usuarios, soluciones, consultas
 src/lib/auth.ts             sesiones, contraseñas, admin
 src/lib/plans.ts            planes y reglas de acceso
 src/lib/solver.ts           llamada a Claude con salida estructurada
@@ -54,6 +55,19 @@ src/app/api/admin/users     listar / aprobar / cambiar plan
 src/components/             SolverClient, SolutionView, AdminPanel, Math (KaTeX)
 ```
 
-## Despliegue
+## Despliegue en Vercel
 
-SQLite necesita disco persistente: funciona en un VPS, Railway, Render o Fly.io con volumen. En Vercel (sin disco persistente) habría que cambiar a Postgres (p. ej. Neon o Supabase).
+Vercel no guarda archivos entre reinicios, así que en producción la base vive en **Turso** (plan gratuito suficiente para empezar). Las tablas se crean solas en la primera petición.
+
+1. **Crea la base en Turso.** Entra a [turso.tech](https://turso.tech), crea una base (p. ej. `solver-matematico`) y copia su URL (`libsql://...`). En la pestaña de la base genera un token. Con la CLI sería:
+   ```bash
+   turso db create solver-matematico
+   turso db show solver-matematico --url
+   turso db tokens create solver-matematico
+   ```
+2. **Importa el repo en Vercel.** En [vercel.com/new](https://vercel.com/new) elige este repositorio. Vercel detecta Next.js solo.
+3. **Agrega las variables de entorno** (Settings → Environment Variables): `ANTHROPIC_API_KEY`, `ADMIN_EMAIL`, `SESSION_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`.
+4. **Despliega.** Luego entra a tu dominio, ve a **Solicitar acceso** y regístrate con el correo de `ADMIN_EMAIL`: quedas como administrador.
+5. **Tiempo de respuesta:** resolver un problema puede tardar 30–90 s. La ruta `/api/solve` pide hasta 300 s (`maxDuration`); el plan Hobby de Vercel lo permite con Fluid Compute activado (el valor por defecto en proyectos nuevos). Si ves cortes por tiempo, revisa ese ajuste en Settings → Functions.
+
+También funciona en cualquier servidor Node (VPS, Railway, Render, Fly.io) con las mismas variables.

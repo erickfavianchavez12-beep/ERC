@@ -16,11 +16,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Datos no válidos" }, { status: 400 });
   }
   const { name, email, password } = parsed.data;
-  if (findUserByEmail(email)) {
+  if (await findUserByEmail(email)) {
     return NextResponse.json({ error: "Ese correo ya está registrado. Inicia sesión." }, { status: 409 });
   }
   const admin = isAdminEmail(email);
-  const user = createUser({
+  const user = await createUser({
     name,
     email,
     passwordHash: await hashPassword(password),

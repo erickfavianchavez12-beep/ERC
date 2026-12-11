@@ -9,7 +9,7 @@ export const metadata = { title: "Resolver · Solver Matemático Pro" };
 export default async function Page() {
   const user = await currentUser();
   if (!user) redirect("/entrar");
-  const access = checkAccess(user, countSolutionsToday(user.id));
+  const access = checkAccess(user, await countSolutionsToday(user.id));
   if (!access.ok && access.reason !== "limit") redirect("/pendiente");
   const restantes = access.ok ? (Number.isFinite(access.restantesHoy) ? access.restantesHoy : null) : 0;
   return <SolverClient restantesIniciales={restantes} plan={access.ok ? access.plan.nombre : user.plan} />;

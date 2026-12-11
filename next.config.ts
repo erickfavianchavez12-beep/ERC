@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // better-sqlite3 es un módulo nativo: se carga desde node_modules en el servidor.
-  serverExternalPackages: ["better-sqlite3"],
+  // libSQL usa binarios nativos en local: se cargan desde node_modules en el servidor.
+  serverExternalPackages: ["@libsql/client", "libsql"],
   turbopack: {
     rules: {
       "*.css": {

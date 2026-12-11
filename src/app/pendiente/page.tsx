@@ -7,7 +7,7 @@ import { checkAccess } from "@/lib/plans";
 export default async function Page() {
   const user = await currentUser();
   if (!user) redirect("/entrar");
-  const access = checkAccess(user, countSolutionsToday(user.id));
+  const access = checkAccess(user, await countSolutionsToday(user.id));
   if (access.ok) redirect("/solver");
 
   const titles: Record<string, string> = {

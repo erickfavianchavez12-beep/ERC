@@ -10,7 +10,7 @@ async function requireAdmin() {
 
 export async function GET() {
   if (!(await requireAdmin())) return NextResponse.json({ error: "Solo administradores" }, { status: 403 });
-  return NextResponse.json({ users: listUsers().map(publicUser) });
+  return NextResponse.json({ users: (await listUsers()).map(publicUser) });
 }
 
 const Patch = z.object({
@@ -30,7 +30,7 @@ export async function PATCH(req: Request) {
   if (id === admin.id && changes.status && changes.status !== "approved") {
     return NextResponse.json({ error: "No puedes quitarte el acceso a ti mismo." }, { status: 400 });
   }
-  const updated = updateUserAccess(id, changes);
+  const updated = await updateUserAccess(id, changes);
   if (!updated) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
   return NextResponse.json({ user: publicUser(updated) });
 }

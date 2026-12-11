@@ -9,5 +9,5 @@ export default async function Page() {
   const user = await currentUser();
   if (!user) redirect("/entrar");
   if (user.role !== "admin") redirect("/");
-  return <AdminPanel initialUsers={listUsers().map(publicUser)} stats={usageStats()} selfId={user.id} />;
+  return <AdminPanel initialUsers={(await listUsers()).map(publicUser)} stats={await usageStats()} selfId={user.id} />;
 }

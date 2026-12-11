@@ -8,7 +8,7 @@ const Body = z.object({ email: z.string().trim().max(160), password: z.string().
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Datos no válidos" }, { status: 400 });
-  const user = findUserByEmail(parsed.data.email);
+  const user = await findUserByEmail(parsed.data.email);
   if (!user || !(await verifyPassword(parsed.data.password, user.password_hash))) {
     return NextResponse.json({ error: "Correo o contraseña incorrectos" }, { status: 401 });
   }
