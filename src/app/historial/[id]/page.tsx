@@ -9,7 +9,7 @@ export default async function Page({ params }: PageProps<"/historial/[id]">) {
   const { id } = await params;
   const user = await currentUser();
   if (!user) redirect("/entrar");
-  const row = getSolution(user.id, Number(id));
+  const row = await getSolution(user.id, Number(id));
   if (!row) notFound();
   const solution = JSON.parse(row.result_json) as Solution;
   return (

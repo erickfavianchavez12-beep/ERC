@@ -10,7 +10,7 @@ export default async function Page() {
   const user = await currentUser();
   if (!user) redirect("/entrar");
   if (user.status !== "approved" && user.role !== "admin") redirect("/pendiente");
-  const items = listSolutions(user.id, 100);
+  const items = await listSolutions(user.id, 100);
   return (
     <div className="mx-auto max-w-4xl px-5 py-10">
       <h1 className="font-serif text-3xl font-semibold">Historial</h1>

@@ -69,7 +69,7 @@ export async function currentUser(): Promise<UserRow | null> {
     const { payload } = await jwtVerify(token, secret());
     const uid = Number(payload.uid);
     if (!Number.isFinite(uid)) return null;
-    return findUserById(uid) ?? null;
+    return (await findUserById(uid)) ?? null;
   } catch {
     return null;
   }
