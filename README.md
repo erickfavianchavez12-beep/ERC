@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Solver Matemático Pro
 
-## Getting Started
+Plataforma web que resuelve problemas de matemáticas superiores a partir de una foto:
 
-First, run the development server:
+- **Solución paso a paso** generada por Claude (`claude-opus-5-5`), con LaTeX renderizado con KaTeX.
+- **Panel lateral de fórmulas y teoremas** aplicados; cada paso marca cuáles usa (F1, T2…) y al pasar el cursor se resaltan.
+- **Acceso por correo aprobado por el administrador**: quien se registra queda *pendiente* hasta que el admin lo aprueba.
+- **Membresías**: plan Básico (5 problemas/día) y Premium (100/día), con fecha de vencimiento opcional por usuario.
+- **Historial** de problemas resueltos por usuario.
+
+## Stack
+
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · SQLite (`better-sqlite3`) · Anthropic SDK · KaTeX · sesiones JWT en cookie httpOnly (`jose`) · contraseñas con `bcryptjs`.
+
+## Puesta en marcha
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # y llena los valores
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Variables en `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Para qué |
+|---|---|
+| `ANTHROPIC_API_KEY` | Clave de la API de Anthropic (console.anthropic.com). |
+| `ADMIN_EMAIL` | Correo(s) del administrador, separados por coma. Al registrarse con él queda aprobado como admin. |
+| `SESSION_SECRET` | Cadena aleatoria de 32+ caracteres para firmar sesiones (obligatoria en producción). |
+| `CLAUDE_MODEL` | Opcional. Por defecto `claude-opus-5-5`. |
+| `DATABASE_PATH` | Opcional. Por defecto `./data/solver.db`. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Genera un secreto con: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
 
-## Learn More
+## Cómo funciona el acceso
 
-To learn more about Next.js, take a look at the following resources:
+1. El estudiante entra a **Solicitar acceso** y se registra con su correo → estado *Pendiente*.
+2. El admin entra a **/admin**, ve la lista de pendientes y pulsa **Aprobar** (o Rechazar).
+3. El admin elige el plan (Básico/Premium) y, si quiere, una fecha de vencimiento (+30d, +90d, +365d).
+4. Si la membresía vence o se suspende, el usuario ve un aviso y no puede resolver hasta que se renueve.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+El cobro (transferencia, PayPal, Stripe, etc.) queda fuera de la app por ahora: el admin aprueba cuando recibe el pago.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Estructura
 
-## Deploy on Vercel
+```
+src/lib/db.ts               SQLite: usuarios, soluciones, consultas
+src/lib/auth.ts             sesiones, contraseñas, admin
+src/lib/plans.ts            planes y reglas de acceso
+src/lib/solver.ts           llamada a Claude con salida estructurada
+src/lib/solution-schema.ts  esquema de la solución (pasos, fórmulas, teoremas)
+src/app/api/solve           subir imagen → solución
+src/app/api/admin/users     listar / aprobar / cambiar plan
+src/components/             SolverClient, SolutionView, AdminPanel, Math (KaTeX)
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Despliegue
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+SQLite necesita disco persistente: funciona en un VPS, Railway, Render o Fly.io con volumen. En Vercel (sin disco persistente) habría que cambiar a Postgres (p. ej. Neon o Supabase).

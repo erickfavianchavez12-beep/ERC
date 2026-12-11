@@ -1,69 +1,81 @@
-import Image from "next/image";
+import Link from "next/link";
+import { currentUser } from "@/lib/auth";
+import { PLANS } from "@/lib/plans";
+import { TeX } from "@/components/Math";
 
-export default function Home() {
+export default async function Home() {
+  const user = await currentUser();
+  const cta = user ? (user.status === "approved" || user.role === "admin" ? "/solver" : "/pendiente") : "/registro";
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div>
+      <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 lg:grid-cols-2 lg:py-24">
+        <div>
+          <p className="chip chip-t">Cálculo · Álgebra lineal · EDO · Probabilidad</p>
+          <h1 className="mt-4 font-serif text-5xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
+            Toma una foto.
+            <br />
+            Entiende <span className="italic text-accent">cada paso</span>.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-5 max-w-xl text-lg text-ink-soft">
+            Sube la imagen de tu problema de matemáticas superiores y recibe la solución desarrollada, con un panel
+            lateral que te muestra qué fórmulas y teoremas se aplicaron y en qué paso.
           </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={cta} className="btn btn-accent px-6 py-3 text-base">
+              {user ? "Ir al solver" : "Solicitar acceso"}
+            </Link>
+            {!user && (
+              <Link href="/entrar" className="btn btn-ghost px-6 py-3 text-base">Ya tengo cuenta</Link>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="card rotate-[0.6deg] p-6">
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Paso 2 · Integración por partes</div>
+          <TeX block>{String.raw`\int x e^{x}\,dx = x e^{x} - \int e^{x}\,dx = e^{x}(x-1) + C`}</TeX>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-lg border border-rule bg-white p-3">
+              <span className="chip chip-f">F1</span> <span className="text-sm font-semibold">Por partes</span>
+              <TeX block>{String.raw`\int u\,dv = uv - \int v\,du`}</TeX>
+            </div>
+            <div className="rounded-lg border border-rule bg-white p-3">
+              <span className="chip chip-t">T1</span> <span className="text-sm font-semibold">Teorema fundamental</span>
+              <TeX block>{String.raw`\tfrac{d}{dx}\!\int_a^x f(t)\,dt = f(x)`}</TeX>
+            </div>
+          </div>
         </div>
-      </main>
+      </section>
+
+      <section className="border-y border-rule bg-card/70">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 md:grid-cols-3">
+          {[
+            ["1. Sube la foto", "Desde el celular, arrastrando el archivo o pegando una captura."],
+            ["2. Solución paso a paso", "Explicación clara en español, con el desarrollo en LaTeX y verificación final."],
+            ["3. Fórmulas y teoremas", "Un panel lateral con lo aplicado en cada paso y las hipótesis verificadas."],
+          ].map(([t, d]) => (
+            <div key={t}>
+              <h3 className="font-serif text-xl font-semibold">{t}</h3>
+              <p className="mt-2 text-ink-soft">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-5 py-16">
+        <h2 className="text-center font-serif text-3xl font-semibold">Membresías</h2>
+        <p className="mt-2 text-center text-ink-soft">
+          El acceso se activa cuando el administrador aprueba tu correo.
+        </p>
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {Object.values(PLANS).map((p) => (
+            <div key={p.id} className={`card p-7 ${p.id === "premium" ? "border-2 !border-ink" : ""}`}>
+              <h3 className="font-serif text-2xl font-semibold">{p.nombre}</h3>
+              <p className="mt-2 text-ink-soft">{p.descripcion}</p>
+              <p className="mt-4 font-mono text-sm">{p.limiteDiario} problemas / día</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
